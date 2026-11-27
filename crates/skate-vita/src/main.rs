@@ -1,27 +1,27 @@
-#[cfg(target_os = "vita")]
+#[cfg(device)]
 mod app;
-#[cfg(all(target_os = "vita", feature = "replay"))]
+#[cfg(all(device, feature = "replay"))]
 mod autoplay;
-#[cfg(all(target_os = "vita", feature = "soak"))]
+#[cfg(all(device, feature = "soak"))]
 mod soak;
-#[cfg(all(target_os = "vita", feature = "stream-bench"))]
+#[cfg(all(device, feature = "stream-bench"))]
 mod stream_bench;
-#[cfg(target_os = "vita")]
+#[cfg(device)]
 mod lab;
-#[cfg(target_os = "vita")]
+#[cfg(device)]
 mod packs;
 mod dropper;
-#[cfg(target_os = "vita")]
+#[cfg(device)]
 mod parks;
-#[cfg(target_os = "vita")]
+#[cfg(device)]
 mod fe_menus;
-#[cfg(target_os = "vita")]
+#[cfg(device)]
 mod retail_hud;
 mod alloc;
 mod audio;
-#[cfg(target_os = "vita")]
+#[cfg(device)]
 mod retail_audio;
-#[cfg(target_os = "vita")]
+#[cfg(device)]
 mod district_stream;
 mod memory_budget;
 mod hud;
@@ -32,9 +32,9 @@ mod session_replay;
 mod world_replay;
 mod teleporters;
 mod teleporter_icons;
-#[cfg(target_os = "vita")]
+#[cfg(device)]
 mod called_trails;
-#[cfg(target_os = "vita")]
+#[cfg(device)]
 mod colour_grade;
 mod settings;
 mod career;
@@ -70,7 +70,7 @@ pub static HEAP: u32 = 310 * 1024 * 1024;
 #[unsafe(export_name = "sceLibcHeapSize")]
 pub static LIBC: u32 = 8 * 1024 * 1024;
 
-#[cfg(target_os = "vita")]
+#[cfg(device)]
 fn main() {
     // The 3D view of the live simulation, with the input lab one chord away,
     // and the game loop.
@@ -79,7 +79,7 @@ fn main() {
     app::run();
 }
 
-#[cfg(not(target_os = "vita"))]
+#[cfg(not(device))]
 fn main() {
     println!(
         "skate vita {}: this binary runs on the PS Vita; build it with `cargo vita build vpk -- --release`",

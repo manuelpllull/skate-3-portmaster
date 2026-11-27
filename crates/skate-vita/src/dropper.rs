@@ -12,12 +12,12 @@
 use std::collections::HashMap;
 
 use glam::{Mat4, Vec3, Vec4};
-#[cfg(target_os = "vita")]
+#[cfg(device)]
 use skate_sim::object_dropper::world::DropperFrame;
-#[cfg(target_os = "vita")]
+#[cfg(device)]
 use vita_render::scene::{CatalogInstance, MarkerInstance, Scene};
 
-#[cfg(target_os = "vita")]
+#[cfg(device)]
 const DIR: &str = "private/object-catalog";
 /// Xbox buttons (`XboxState::buttons`).
 pub(crate) const LB: u16 = 0x0100;
@@ -25,7 +25,7 @@ pub(crate) const B: u16 = 0x2000;
 pub(crate) const Y: u16 = 0x8000;
 
 /// The fade's far end scale on a park map (the visual indicators' `park_fade_scale`, the teleporter icons').
-#[cfg(target_os = "vita")]
+#[cfg(device)]
 const PARK_FADE_SCALE: f32 = 10.0;
 
 /// The popup callback of the open world's reset question.
@@ -83,13 +83,13 @@ pub(crate) fn screen_feed(editor: &skate_sim::object_dropper::Editor) -> skate_u
     }
 }
 
-#[cfg(target_os = "vita")]
+#[cfg(device)]
 fn model(t: &[f32; 12]) -> Mat4 {
     Mat4::from_cols(Vec4::new(t[0], t[1], t[2], 0.0), Vec4::new(t[3], t[4], t[5], 0.0), Vec4::new(t[6], t[7], t[8], 0.0), Vec4::new(t[9], t[10], t[11], 1.0))
 }
 
 /// The catalogue renders the scene holds (main thread).
-#[cfg(target_os = "vita")]
+#[cfg(device)]
 #[derive(Default)]
 pub(crate) struct CatalogDraws {
     keys: HashMap<String, u32>,
@@ -101,7 +101,7 @@ pub(crate) struct CatalogDraws {
     markers: Option<HashMap<String, (usize, [f32; 2], [f32; 4])>>,
 }
 
-#[cfg(target_os = "vita")]
+#[cfg(device)]
 impl CatalogDraws {
     fn read(rel: &str) -> Option<Vec<u8>> {
         skate_data::vfs::read(&std::path::Path::new(crate::packs::ROOT).join(rel)).ok()
@@ -196,7 +196,7 @@ impl CatalogDraws {
 
 /// The catalogue's markers into the scene: one ribbon mesh per marker row, the colours in `MARKER_*` order (blue,
 /// green, red); returns each row's mesh index and intensities.
-#[cfg(target_os = "vita")]
+#[cfg(device)]
 fn load_markers(scene: &mut Scene) -> HashMap<String, (usize, [f32; 2], [f32; 4])> {
     let read = |rel: &str| skate_data::vfs::read(&std::path::Path::new(crate::packs::ROOT).join(rel)).ok();
     let Some(catalog) = read(&format!("{DIR}/catalog.json")).and_then(|b| serde_json::from_slice::<serde_json::Value>(&b).ok()) else { return HashMap::new() };

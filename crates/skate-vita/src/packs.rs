@@ -4,11 +4,11 @@ use std::path::Path;
 
 use vita_pack::map::{Map, Render};
 
-pub const DIR: &str = "ux0:data/SKATEVITA";
+pub const DIR: &str = concat!(vita_platform::data_root!(), "");
 /// The asset root the loaders see once the packs are mounted.
 pub const ROOT: &str = "vfs:/assets";
 /// The unpacked converted assets (sim-bench's layout), used if the packs are missing.
-pub const FALLBACK: &str = "ux0:data/SKATEVITA/assets";
+pub const FALLBACK: &str = concat!(vita_platform::data_root!(), "/assets");
 
 /// Selectable worlds: the procedural Course, then the baked parks.
 /// Selectable worlds: the Course, the seven parks, then the three campaign districts.
@@ -41,7 +41,7 @@ pub static DAMAGED: std::sync::Mutex<Option<String>> = std::sync::Mutex::new(Non
 /// The packs that passed their hash check, one line each: path, length, modification time. A pack is checked again
 /// only when it changed (a new upload): hashing every pack took 74 s of card reads at each start, and a district's
 /// 8 s at each of its loads, beside the tile streaming and the collision windows.
-const VERIFIED: &str = "ux0:data/SKATEVITA/verified.txt";
+const VERIFIED: &str = concat!(vita_platform::data_root!(), "/verified.txt");
 static VERIFIED_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
 
 fn stamp(path: &Path) -> Option<String> {

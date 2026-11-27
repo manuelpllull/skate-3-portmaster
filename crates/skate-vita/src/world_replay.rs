@@ -14,7 +14,7 @@
 //! window than retail's 90 s. Bones arrive as model-space matrices: each joint's local transform is its parent's
 //! inverse times its own. A car's wheel angle rides as the rotation of its one joint. A released hand prop is keyed
 //! by its prop body id.
-#![cfg_attr(not(target_os = "vita"), allow(dead_code))]
+#![cfg_attr(not(device), allow(dead_code))]
 use std::collections::VecDeque;
 use std::sync::Mutex;
 use std::time::Instant;

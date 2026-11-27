@@ -11,7 +11,7 @@ use std::time::Instant;
 use game_audio::library::Library;
 use game_audio::native::{FrameInput, Listener, Native, Renderer};
 
-pub const PACK: &str = "ux0:data/SKATEVITA/sound.pak";
+pub const PACK: &str = concat!(vita_platform::data_root!(), "/sound.pak");
 /// The virtual folder the pack's files are mounted under.
 pub const ROOT: &str = "vfs:/sound";
 
@@ -192,9 +192,9 @@ const UNUSED_BANKS: [&str; 6] =
 /// Only read while loading: freed once the host has started.
 const MANIFEST: &str = "private/audio/audio_manifest.json";
 /// The zone beds (vita-bake ambience), streamed from the card.
-pub const AMBIENCE_PACK: &str = "ux0:data/SKATEVITA/ambience.pak";
+pub const AMBIENCE_PACK: &str = concat!(vita_platform::data_root!(), "/ambience.pak");
 /// The emitters' banks (vita-bake audio), read by proximity from the card.
-pub const WORLD_PACK: &str = "ux0:data/SKATEVITA/world.pak";
+pub const WORLD_PACK: &str = concat!(vita_platform::data_root!(), "/world.pak");
 /// Voices the world sounds (emitters, beds) leave free for the board's: at most `MAX_VOICES - this` play for them.
 const WORLD_RESERVE: usize = 8;
 

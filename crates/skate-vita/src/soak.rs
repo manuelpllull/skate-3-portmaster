@@ -16,13 +16,13 @@ use skate_sim::live::Session;
 use crate::lab::Shared;
 use crate::settings::Difficulty;
 
-const INPUTS: &str = "ux0:data/SKATEVITA/autoplay";
+const INPUTS: &str = concat!(vita_platform::data_root!(), "/autoplay");
 const DURATION: Duration = Duration::from_secs(30 * 60);
 const PARK_EVERY: usize = 3;
 /// Optional `soak.txt` beside the scenarios: `duration=SECONDS` and `switch_every=SECONDS`
 /// (a world change at that interval, whatever the scenario is doing; for measuring
 /// world switches).
-const CONFIG: &str = "ux0:data/SKATEVITA/autoplay/soak.txt";
+const CONFIG: &str = concat!(vita_platform::data_root!(), "/autoplay/soak.txt");
 
 struct Soak {
     scenarios: Vec<(String, Vec<XboxState>)>,

@@ -4,7 +4,7 @@
 //! Nothing here re-simulates: `Session` cannot be cloned, and seeking back by re-running the
 //! inputs costs half the time skipped. A frame is the tick's `current` snapshot; the previous
 //! frame is the `previous` one, so playback interpolates between neighbours.
-#![cfg_attr(not(target_os = "vita"), allow(dead_code))]
+#![cfg_attr(not(device), allow(dead_code))]
 use std::sync::Mutex;
 
 use glam::Mat4;
@@ -967,12 +967,12 @@ impl Playback {
 }
 
 /// Where replays are saved.
-pub const DIR: &str = "ux0:data/SKATEVITA/replays";
+pub const DIR: &str = concat!(vita_platform::data_root!(), "/replays");
 const MAGIC: &[u8; 4] = b"SKRP";
 const VERSION: u32 = 2;
 
 /// Where photos are saved.
-pub const PHOTO_DIR: &str = "ux0:data/SKATEVITA/photos";
+pub const PHOTO_DIR: &str = concat!(vita_platform::data_root!(), "/photos");
 
 /// Writes a screenshot as `photos/photo-N.bmp` on a thread; returns its name.
 pub fn save_photo(bmp: Vec<u8>) -> Result<String, String> {

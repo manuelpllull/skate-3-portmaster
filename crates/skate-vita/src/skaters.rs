@@ -5,7 +5,7 @@
 use serde_json::{json, Value};
 use skate_core::skater_record::{ColourLayer, Gender, Graphic, GraphicAdjust, Item, SkaterRecord, Slot, COLOUR_LAYERS, SLOTS};
 
-pub const PATH: &str = "ux0:data/SKATEVITA/skaters.json";
+pub const PATH: &str = concat!(vita_platform::data_root!(), "/skaters.json");
 const VERSION: u64 = 1;
 /// Records kept (retail: 5 at 0x8309A800).
 pub const RECORDS: usize = 5;
@@ -174,7 +174,7 @@ pub fn load() -> Skaters {
 }
 
 pub fn save(skaters: &Skaters) {
-    let _ = std::fs::create_dir_all("ux0:data/SKATEVITA");
+    let _ = std::fs::create_dir_all(concat!(vita_platform::data_root!(), ""));
     if let Err(e) = std::fs::write(PATH, encode(skaters)) {
         println!("skaters not saved: {e}");
     }

@@ -29,7 +29,7 @@ use crate::packs::WORLDS;
 use crate::settings::Settings;
 use crate::skin::{self, Binding};
 
-const SKATER_PACK: &str = "ux0:data/SKATEVITA/skater.pak";
+const SKATER_PACK: &str = concat!(vita_platform::data_root!(), "/skater.pak");
 /// Scripted builds (benchmark replay, soak) start in play and ignore Start.
 const AUTOPLAY: bool = cfg!(any(feature = "replay", feature = "soak", feature = "stream-bench"));
 const TRICK_NAMES: &str = "vfs:/assets/private/hud/trick-names.txt";
@@ -42,7 +42,7 @@ const MORPH_REBUILD: Duration = Duration::from_millis(150);
 const LOADING_BACKGROUND: &str = "loading-background";
 const LOADING_LIMIT: Duration = Duration::from_secs(180);
 /// The Trick Guide's 3D demo (vita-bake `trickguide`): read from the card when the guide opens.
-const TRICK_GUIDE_PACK: &str = "ux0:data/SKATEVITA/trickguide.pak";
+const TRICK_GUIDE_PACK: &str = concat!(vita_platform::data_root!(), "/trickguide.pak");
 
 /// Mounts `trickguide.pak` from the card (its `.idx`, written by vita-bake, lists the files); false without it.
 fn mount_trick_guide() -> bool {
@@ -572,6 +572,18 @@ pub fn run() -> ! {
                             println!("skater binding failed: {e}");
                             binding_error = Some(e);
                         }
+                    }
+                }
+            }
+
+            // R36S debugging: `SKATE_DEBUG_PAUSE=<seconds>` opens the pause menu at that time (no pad needed).
+            #[cfg(target_os = "linux")]
+            {
+                static DEBUG_PAUSE: std::sync::OnceLock<Option<f32>> = std::sync::OnceLock::new();
+                let at = DEBUG_PAUSE.get_or_init(|| std::env::var("SKATE_DEBUG_PAUSE").ok().and_then(|v| v.parse().ok()));
+                if let Some(at) = *at {
+                    if screen == Screen::Playing && started.elapsed().as_secs_f32() >= at {
+                        screen = Screen::Pause;
                     }
                 }
             }
@@ -1493,7 +1505,7 @@ pub fn run() -> ! {
                     draw_black(&mut apt);
                 }
             } else if frozen {
-                apt.draw_screen(FROZEN_WORLD);
+                apt.draw_backdrop(FROZEN_WORLD);
             } else {
             world_at = Some(Instant::now());
             let mut eye = Vec3::ZERO;
@@ -1665,10 +1677,10 @@ pub fn run() -> ! {
             if freeze && !apt.has_texture(FROZEN_WORLD) && paused_frames >= FREEZE_AFTER_FRAMES && (paused_frames - FREEZE_AFTER_FRAMES) % 120 == 0 {
                 let started = Instant::now();
                 let mut screen = crate::alloc::SCRATCH.lock().unwrap();
-                if vita_render::read_rgba(&mut screen) {
+                if let Some((w, h)) = vita_render::read_screen(&mut screen) {
                     // Save Park's picture: the park as the pause menu froze it.
-                    park_picture = Some(crate::parks::picture(&screen, math::WIDTH as usize, math::HEIGHT as usize));
-                    apt.add_texture(FROZEN_WORLD, math::WIDTH as u32, math::HEIGHT as u32, &screen);
+                    park_picture = Some(crate::parks::picture(&screen, w as usize, h as usize));
+                    apt.add_texture(FROZEN_WORLD, w, h, &screen);
                     println!("pause: world captured in {:.1} ms", started.elapsed().as_secs_f32() * 1000.0);
                 } else {
                     println!("pause: no room to capture the world");
@@ -1807,7 +1819,13 @@ pub fn run() -> ! {
     println!("quit, exiting");
     // Let PrincessLog send the last line before the process goes away.
     std::thread::sleep(Duration::from_millis(300));
-    unsafe { vitasdk_sys::sceKernelExitProcess(0) };
+    #[cfg(target_os = "vita")]
+    unsafe {
+        vitasdk_sys::sceKernelExitProcess(0)
+    };
+    #[cfg(not(target_os = "vita"))]
+    std::process::exit(0);
+    #[cfg(target_os = "vita")]
     unreachable!()
 }
 

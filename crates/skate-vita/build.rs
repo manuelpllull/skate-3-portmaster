@@ -28,7 +28,13 @@ const VITAGL_LIBS: &[&str] = &[
 fn main() {
     println!("cargo:rerun-if-changed=build.rs");
     println!("cargo:rerun-if-changed=../../shaders");
-    if std::env::var("CARGO_CFG_TARGET_OS").as_deref() != Ok("vita") {
+    // `device`: the real game (the Vita, or the R36S / PortMaster build on Linux), against the desktop's test build.
+    println!("cargo::rustc-check-cfg=cfg(device)");
+    let os = std::env::var("CARGO_CFG_TARGET_OS").unwrap_or_default();
+    if os == "vita" || os == "linux" {
+        println!("cargo:rustc-cfg=device");
+    }
+    if os != "vita" {
         return;
     }
     let out = std::path::PathBuf::from(std::env::var("OUT_DIR").unwrap());

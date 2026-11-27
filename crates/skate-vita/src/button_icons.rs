@@ -1,7 +1,7 @@
 //! The Vita's button icons for the glyph slots the retail screens leave to the host (the retail
 //! game draws the Xbox glyphs natively): anti-aliased RGBA textures made here, drawn through the
 //! movie renderer in the slots' place. Original art (circles and lines), nothing from Skate 3.
-#![cfg_attr(not(target_os = "vita"), allow(dead_code))]
+#![cfg_attr(not(device), allow(dead_code))]
 use skate_ui::fe::apt_scene::{Draw, Vertex};
 
 /// Texture side in pixels.

@@ -315,7 +315,7 @@ pub static STARTED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBoo
 /// back to Synth only stops the retail render (its memory is freed at the next launch).
 pub fn set_retail(on: bool) {
     RETAIL.store(on, std::sync::atomic::Ordering::Relaxed);
-    #[cfg(target_os = "vita")]
+    #[cfg(device)]
     if on && !LOADER.swap(true, std::sync::atomic::Ordering::Relaxed) {
         let spawned = std::thread::Builder::new()
             .name("sound-host".into())
@@ -341,13 +341,13 @@ pub fn set_retail(on: bool) {
 /// setting on Retail and `sound.pak` loaded (on a loader thread), the retail board audio
 /// (`crate::retail_audio`) replaces the synth's board sounds; the synth keeps the
 /// session-marker cues until those are ported.
-#[cfg(target_os = "vita")]
+#[cfg(device)]
 pub fn start(retail_audio: bool) {
     start_audio(retail_audio);
     STARTED.store(true, std::sync::atomic::Ordering::Release);
 }
 
-#[cfg(target_os = "vita")]
+#[cfg(device)]
 fn start_audio(retail_audio: bool) {
     let mut synth = Synth::default();
     let mut retail: Option<crate::retail_audio::Player> = None;
@@ -385,7 +385,7 @@ fn start_audio(retail_audio: bool) {
     }
 }
 
-#[cfg(target_os = "vita")]
+#[cfg(device)]
 use vita_platform::vita::AUDIO_FRAMES;
 
 #[cfg(test)]

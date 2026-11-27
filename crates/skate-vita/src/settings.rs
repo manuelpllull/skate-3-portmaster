@@ -2,7 +2,7 @@
 //! little-endian record. Unknown or damaged files fall back to the defaults.
 use vita_platform::controls::{self, StickGain};
 
-pub const PATH: &str = "ux0:data/SKATEVITA/settings.bin";
+pub const PATH: &str = concat!(vita_platform::data_root!(), "/settings.bin");
 const MAGIC: &[u8; 8] = b"SKVSET15";
 const MAGIC_V14: &[u8; 8] = b"SKVSET14";
 /// Version 13 (before the customisation's unlock-all setting): the same record without its byte.
@@ -351,7 +351,7 @@ impl Settings {
     }
 
     pub fn save(&self) {
-        let _ = std::fs::create_dir_all("ux0:data/SKATEVITA");
+        let _ = std::fs::create_dir_all(concat!(vita_platform::data_root!(), ""));
         if let Err(e) = std::fs::write(PATH, self.encode()) {
             println!("settings not saved: {e}");
         }

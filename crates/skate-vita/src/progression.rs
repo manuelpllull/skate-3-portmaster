@@ -6,7 +6,7 @@ use serde_json::{json, Value};
 use skate_core::team_brand::TeamBrand;
 use skate_core::unlocks::{Entry, UnlockKind, UnlockStore};
 
-pub const PATH: &str = "ux0:data/SKATEVITA/progression.json";
+pub const PATH: &str = concat!(vita_platform::data_root!(), "/progression.json");
 const VERSION: u64 = 1;
 /// The player's name before one is typed. NOT RETAIL: retail shows the profile's (Xbox Live) name.
 pub const PLAYER: &str = "Player";
@@ -75,7 +75,7 @@ pub fn load() -> Progression {
 }
 
 pub fn save(p: &Progression) {
-    let _ = std::fs::create_dir_all("ux0:data/SKATEVITA");
+    let _ = std::fs::create_dir_all(concat!(vita_platform::data_root!(), ""));
     if let Err(e) = std::fs::write(PATH, encode(p)) {
         println!("progression not saved: {e}");
     }

@@ -6,7 +6,7 @@
 //! camera stays in one spot and points at the skater, and gives way to the Game camera when the
 //! skater is too far; the Free camera is a fixed shot. How they move is ours (the retail
 //! cameras are native code): the Follow angle is relative to the skater's direction of travel.
-#![cfg_attr(not(target_os = "vita"), allow(dead_code))]
+#![cfg_attr(not(device), allow(dead_code))]
 use glam::{EulerRot, Quat, Vec3};
 use skate_sim::live::Transform;
 

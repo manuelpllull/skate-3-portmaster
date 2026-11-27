@@ -114,7 +114,7 @@ pub struct Ready {
     /// The stage runs over the game (the teleporter prompt or its confirm popup; `hud`).
     hud: bool,
     /// The system keyboard the text entry (Extras > Enter Cheat Code) opens.
-    #[cfg(target_os = "vita")]
+    #[cfg(device)]
     keyboard: vita_platform::ime::Keyboard,
     /// The keyboard is up for the game itself (its callback), not for the stage's text entry.
     own_entry: Option<String>,
@@ -263,7 +263,7 @@ impl FeMenus {
                         hud: false,
                         loading_screen: false,
                         load_wanted: false,
-                        #[cfg(target_os = "vita")]
+                        #[cfg(device)]
                         keyboard: Default::default(),
                         own_entry: None,
                         stats: Stats::default(),
@@ -529,7 +529,7 @@ impl FeMenus {
     /// [`Update::texts`] under `callback`. The team screen's names use it (retail 826397D8 pushes FE 0x2E).
     pub fn ask_text(&mut self, callback: &str, title_id: &str, text: &str, max: usize) {
         if let FeMenus::Ready(r) = self {
-            #[cfg(target_os = "vita")]
+            #[cfg(device)]
             {
                 let title = r.stage.text(title_id);
                 let opened = r.keyboard.open_with(&title, text, max);
@@ -538,7 +538,7 @@ impl FeMenus {
                     r.own_entry = Some(callback.into());
                 }
             }
-            #[cfg(not(target_os = "vita"))]
+            #[cfg(not(device))]
             let _ = (r, callback, title_id, text, max);
         }
     }
@@ -745,7 +745,7 @@ impl FeMenus {
 
     /// The system keyboard is up (the frame swap lets it draw).
     pub fn keyboard_running(&self) -> bool {
-        #[cfg(target_os = "vita")]
+        #[cfg(device)]
         if let FeMenus::Ready(r) = self {
             return r.keyboard.running();
         }
@@ -811,11 +811,11 @@ impl FeMenus {
         r.stage.set_called(called);
         r.stage.set_free_play(settings.free_play());
         // The system keyboard takes the pad while it is up; its answer goes to the text entry.
-        #[cfg(target_os = "vita")]
+        #[cfg(device)]
         let typing = r.keyboard.running();
-        #[cfg(not(target_os = "vita"))]
+        #[cfg(not(device))]
         let typing = false;
-        #[cfg(target_os = "vita")]
+        #[cfg(device)]
         if let Some(text) = r.keyboard.poll() {
             match r.own_entry.take() {
                 // The game's own (Save Park's name): to the game, an empty or cancelled one dropped.
@@ -844,9 +844,9 @@ impl FeMenus {
         out.browser.extend(r.stage.take_browser_events());
         out.park_setup.extend(r.stage.take_park_setup_choices());
         if let Some((title, request)) = &frame.text_entry {
-            #[cfg(target_os = "vita")]
+            #[cfg(device)]
             let opened = r.keyboard.open_with(title, &request.default, request.max_len);
-            #[cfg(not(target_os = "vita"))]
+            #[cfg(not(device))]
             let opened = false;
             println!("FE_MENUS keyboard for {} ({title:?}): {}", request.callback, if opened { "open" } else { "refused" });
             if !opened {

@@ -9,7 +9,7 @@
 //! rule not read).
 use serde::{Deserialize, Serialize};
 
-pub const DIR: &str = "ux0:data/SKATEVITA/parks";
+pub const DIR: &str = concat!(vita_platform::data_root!(), "/parks");
 const INDEX: &str = "index.json";
 /// A park picture's size (16:9, the screen's fifth).
 pub const PICTURE: (u32, u32) = (192, 108);

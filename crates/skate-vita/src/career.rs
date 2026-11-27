@@ -5,7 +5,7 @@
 use skate_core::career_stats::CareerStats;
 use std::collections::BTreeMap;
 
-pub const PATH: &str = "ux0:data/SKATEVITA/career-stats.json";
+pub const PATH: &str = concat!(vita_platform::data_root!(), "/career-stats.json");
 /// How often changed totals are written (upstream's period).
 pub const SAVE_SECONDS: u64 = 30;
 
@@ -32,7 +32,7 @@ pub fn load() -> CareerStats {
 }
 
 pub fn save(stats: &CareerStats) {
-    let _ = std::fs::create_dir_all("ux0:data/SKATEVITA");
+    let _ = std::fs::create_dir_all(concat!(vita_platform::data_root!(), ""));
     if let Err(e) = std::fs::write(PATH, encode(stats)) {
         println!("career stats not saved: {e}");
     }

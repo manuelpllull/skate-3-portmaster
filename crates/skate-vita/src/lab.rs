@@ -19,7 +19,7 @@ use vita_platform::vita::{self, Input, Sample};
 use vita_render::ui::*;
 
 /// Input recordings (sim-oracle `.input` format) of sessions that failed.
-const RECORDINGS: &str = "ux0:data/SKATEVITA/recordings";
+const RECORDINGS: &str = concat!(vita_platform::data_root!(), "/recordings");
 const SECTORS: usize = 32;
 /// A gap this long between wake-ups means the app was suspended: restart the clock
 /// instead of catching up.

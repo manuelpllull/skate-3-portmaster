@@ -14,8 +14,8 @@ use skate_sim::live::Session;
 
 use crate::lab::{self, Shared};
 
-const INPUTS: &str = "ux0:data/SKATEVITA/autoplay";
-const OUTPUT: &str = "ux0:data/SKATEVITA/autoplay-out";
+const INPUTS: &str = concat!(vita_platform::data_root!(), "/autoplay");
+const OUTPUT: &str = concat!(vita_platform::data_root!(), "/autoplay-out");
 
 /// Plays every scenario if there are any, then asks the main thread to exit; returns
 /// when there is nothing to play.

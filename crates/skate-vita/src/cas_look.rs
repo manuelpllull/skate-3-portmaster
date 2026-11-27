@@ -14,7 +14,7 @@
 //! until those menus); glasses (retail's `cac_alpha` blends them; a material with alpha and no opacity map is cut at 0.5
 //! here, which hides them); the skin shader's lighting. NPC skaters share this mesh, as they shared the stock one (the
 //! Vita draws no roster), and show no hair while fading.
-#![cfg_attr(not(target_os = "vita"), allow(dead_code))]
+#![cfg_attr(not(device), allow(dead_code))]
 use serde_json::Value;
 use skate_core::cac::CacData;
 use skate_core::cas_rules::{Body, Camera, Catalog, Colour, MorphParam, Preset, TattooCategory, Vault, Zone};
@@ -381,7 +381,7 @@ pub fn npc_looks(builder: &mut Builder, read: Read, count: usize) -> Vec<Look> {
 }
 
 /// The player's mesh from `cas.pak`, for the renderer, and the NPC skaters' looks.
-#[cfg(target_os = "vita")]
+#[cfg(device)]
 pub fn load(skaters: &crate::skaters::Skaters) -> Result<(Look, SkaterRecord, Builder, Vec<Look>), String> {
     let started = std::time::Instant::now();
     crate::packs::mount_on_card(&format!("{}/cas.pak", crate::packs::DIR), crate::packs::ROOT)?;
@@ -404,7 +404,7 @@ pub fn load(skaters: &crate::skaters::Skaters) -> Result<(Look, SkaterRecord, Bu
 }
 
 /// Reads from the mounted `cas.pak`.
-#[cfg(target_os = "vita")]
+#[cfg(device)]
 pub fn read(p: &str) -> Result<Vec<u8>, String> {
     skate_data::vfs::read(&std::path::Path::new(crate::packs::ROOT).join(p)).map_err(|e| format!("{p}: {e}"))
 }
