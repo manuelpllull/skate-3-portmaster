@@ -1,0 +1,31 @@
+{
+  "version": 4,
+  "name": "skate3.zip",
+  "items": [
+    "Skate 3.sh",
+    "skate3/"
+  ],
+  "items_opt": null,
+  "attr": {
+    "title": "Skate 3",
+    "porter": [
+      "Manuel Peña"
+    ],
+    "desc": "Skate 3's open-world skateboarding, rebuilt in Rust from the Xbox 360 game's reverse-engineered logic and running on its own engine. Trimmed for handhelds: low-resolution textures, no shadows, baked lighting. No career mode or online play yet.",
+    "desc_md": null,
+    "inst": "Make the game data from your own Xbox 360 Skate 3 disc on a Linux PC (steps in the README), then copy the resulting SKATEVITA folder to ports/skate3/gamedata. About 1.3 GB. RK3326 devices with 1 GB of RAM are the target.",
+    "inst_md": null,
+    "genres": [
+      "sports"
+    ],
+    "image": null,
+    "rtr": false,
+    "exp": false,
+    "runtime": [],
+    "min_glibc": "",
+    "reqs": [],
+    "arch": [
+      "aarch64"
+    ]
+  }
+}

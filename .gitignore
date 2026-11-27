@@ -38,3 +38,8 @@ skater.glb
 # Python bytecode
 __pycache__/
 *.pyc
+
+# The R36S / PortMaster build output
+port/r36s/package/**/*.aarch64
+port/r36s/package/**/gamedata/
+port/r36s/out/

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<gameList>
+  <game>
+    <path>./Skate 3.sh</path>
+    <name>Skate 3</name>
+    <desc>Skate 3's open-world skateboarding, rebuilt in Rust from the Xbox 360 game's reverse-engineered logic and running on its own engine. Trimmed for handhelds: low-resolution textures, no shadows, baked lighting. No career mode or online play yet.</desc>
+    <releasedate>20100511T000000</releasedate>
+    <developer>EA Black Box</developer>
+    <publisher>Electronic Arts</publisher>
+    <genre>Sports</genre>
+    <image>./skate3/screenshot.png</image>
+  </game>
+</gameList>
