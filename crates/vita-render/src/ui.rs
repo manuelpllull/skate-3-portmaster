@@ -7,8 +7,8 @@ use crate::vgl::*;
 
 pub use crate::math::{HEIGHT, WIDTH};
 
-const VERT_SRC: &CStr = cstr(concat!(include_str!("../../../shaders/ui.vert.cg"), "\0"));
-const FRAG_SRC: &CStr = cstr(concat!(include_str!("../../../shaders/ui.frag.cg"), "\0"));
+const VERT_SRC: &CStr = cstr(shader!("ui.vert"));
+const FRAG_SRC: &CStr = cstr(shader!("ui.frag"));
 
 const fn cstr(s: &str) -> &CStr {
     match CStr::from_bytes_with_nul(s.as_bytes()) {
@@ -141,6 +141,7 @@ impl Gfx {
 
     /// Draws the batched UI over whatever is on screen (no clear, no swap).
     pub fn draw(&mut self) {
+        crate::ui_viewport();
         unsafe {
             glDisable(GL_DEPTH_TEST);
             glDisable(GL_CULL_FACE);

@@ -6,6 +6,7 @@ use core::ffi::CStr;
 
 use crate::vgl::*;
 
+#[cfg(target_os = "vita")]
 const CACHE: &str = "ux0:data/SKATEVITA/shaders";
 
 pub(crate) struct Program {
@@ -29,6 +30,13 @@ impl Program {
             glGetProgramiv(id, GL_LINK_STATUS, &mut ok);
             if ok == 0 {
                 println!("shader program {name}: link failed");
+                #[cfg(target_os = "linux")]
+                {
+                    let mut log = [0 as GLchar; 1024];
+                    let mut len = 0;
+                    glGetProgramInfoLog(id, log.len() as GLsizei, &mut len, log.as_mut_ptr());
+                    println!("{}", CStr::from_ptr(log.as_ptr()).to_string_lossy());
+                }
             }
             Self { id }
         }
@@ -48,6 +56,28 @@ fn hash(bytes: &[u8]) -> u64 {
     bytes.iter().fold(0xcbf2_9ce4_8422_2325, |h, &b| (h ^ u64::from(b)).wrapping_mul(0x0100_0000_01b3))
 }
 
+/// The R36S compiles its GLSL ES at every launch: the driver's compiler is quick on these (27 small shaders) and
+/// there is no portable binary to cache.
+#[cfg(target_os = "linux")]
+unsafe fn shader(name: &str, stage: &str, kind: GLenum, source: &CStr) -> GLuint {
+    unsafe {
+        let handle = glCreateShader(kind);
+        let ptr = source.as_ptr();
+        glShaderSource(handle, 1, &ptr, core::ptr::null());
+        glCompileShader(handle);
+        let mut ok = 0;
+        glGetShaderiv(handle, GL_COMPILE_STATUS, &mut ok);
+        if ok == 0 {
+            let mut log = [0 as GLchar; 1024];
+            let mut len = 0;
+            glGetShaderInfoLog(handle, log.len() as GLsizei, &mut len, log.as_mut_ptr());
+            println!("shader {name}.{stage} failed to compile: {}", CStr::from_ptr(log.as_ptr()).to_string_lossy());
+        }
+        handle
+    }
+}
+
+#[cfg(target_os = "vita")]
 unsafe fn shader(name: &str, stage: &str, kind: GLenum, source: &CStr) -> GLuint {
     let path = format!("{CACHE}/{name}.{stage}.{:016x}.gxp", hash(source.to_bytes()));
     unsafe {

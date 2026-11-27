@@ -10,15 +10,42 @@ pub const ASPECT: f32 = WIDTH as f32 / HEIGHT as f32;
 pub const NEAR: f32 = 0.1;
 pub const FAR: f32 = 200.0;
 
+/// The panel's aspect ratio as the 3D passes see it, as f32 bits (0: the reference `ASPECT`, the Vita's frame). The
+/// R36S sets it to its panel (`set_frame_aspect`), so the 3D world fills the screen and a taller panel shows more of it.
+static FRAME_ASPECT: core::sync::atomic::AtomicU32 = core::sync::atomic::AtomicU32::new(0);
+
+/// The aspect ratio of the 3D frame.
+pub fn frame_aspect() -> f32 {
+    match FRAME_ASPECT.load(core::sync::atomic::Ordering::Relaxed) {
+        0 => ASPECT,
+        bits => f32::from_bits(bits),
+    }
+}
+
+/// Sets the 3D frame's aspect ratio (the panel's width over its height).
+pub fn set_frame_aspect(aspect: f32) {
+    FRAME_ASPECT.store(aspect.to_bits(), core::sync::atomic::Ordering::Relaxed);
+}
+
+/// The vertical FOV for `frame_aspect()` that keeps the horizontal FOV the reference 16:9 frame has for `fov_y`. Nothing
+/// is cropped on the sides: a narrower panel shows more of the world above and below.
+fn horizontal_fov(fov_y: f32) -> f32 {
+    let aspect = frame_aspect();
+    if aspect == ASPECT {
+        return fov_y;
+    }
+    (2.0 * ((fov_y * 0.5).tan() * ASPECT / aspect).atan()).min(2.8)
+}
+
 /// Vertical-FOV perspective (Bevy's camera projection uses a vertical FOV, which is
 /// what the stock camera's `field_of_view_degrees` is).
 pub fn projection(fov_y: f32) -> Mat4 {
-    Mat4::perspective_rh_gl(fov_y, ASPECT, NEAR, FAR)
+    Mat4::perspective_rh_gl(horizontal_fov(fov_y), frame_aspect(), NEAR, FAR)
 }
 
 /// The same with another far plane (a district draws to 250 m).
 pub fn projection_far(fov_y: f32, far: f32) -> Mat4 {
-    Mat4::perspective_rh_gl(fov_y, ASPECT, NEAR, far)
+    Mat4::perspective_rh_gl(horizontal_fov(fov_y), frame_aspect(), NEAR, far)
 }
 
 /// View matrix from the camera's world transform (looking along its local -Z, Y up).

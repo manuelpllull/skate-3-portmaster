@@ -41,8 +41,8 @@ impl Batch for skate_ui::fe::apt_scene::Draw {
 use crate::math::{HEIGHT, WIDTH};
 use crate::vgl::*;
 
-const VERT_SRC: &CStr = cstr(concat!(include_str!("../../../shaders/apt.vert.cg"), "\0"));
-const FRAG_SRC: &CStr = cstr(concat!(include_str!("../../../shaders/apt.frag.cg"), "\0"));
+const VERT_SRC: &CStr = cstr(shader!("apt.vert"));
+const FRAG_SRC: &CStr = cstr(shader!("apt.frag"));
 
 const fn cstr(s: &str) -> &CStr {
     match CStr::from_bytes_with_nul(s.as_bytes()) {
@@ -173,6 +173,45 @@ impl Apt {
     /// Draws one frame of the movie over whatever is on screen (no clear, no swap).
     /// Batches whose texture was not uploaded are skipped.
     pub fn draw<D: Batch>(&mut self, draws: &[D]) {
+        crate::ui_viewport();
+        self.draw_batches(draws);
+    }
+
+    /// Draws an uploaded texture over the whole picture (`screen_size`), at its own proportions: the world behind the
+    /// pause menu. The HUD's rectangle is not used, so on a panel that is not 16:9 it fills the rest too.
+    pub fn draw_backdrop(&mut self, key: &str) {
+        let (sw, sh) = crate::screen_size();
+        let (w, h) = (sw as f32, sh as f32);
+        crate::scene_viewport();
+        self.set_stage([1.0, 0.0, 0.0], [w, h]);
+        let v = |x: f32, y: f32, u: f32, t: f32| skate_ui::fe::apt_scene::Vertex { position: [x, y], uv: [u, t] };
+        let quad = skate_ui::fe::apt_scene::Draw {
+            texture: key.to_owned(),
+            vertices: vec![v(0.0, 0.0, 0.0, 1.0), v(w, 0.0, 1.0, 1.0), v(w, h, 1.0, 0.0), v(0.0, 0.0, 0.0, 1.0), v(w, h, 1.0, 0.0), v(0.0, h, 0.0, 0.0)],
+            multiply: [1.0; 4],
+            add: [0.0; 4],
+            fill: skate_ui::fe::apt_scene::Fill::TextureClamped,
+        };
+        self.draw_batches(std::slice::from_ref(&quad));
+        let (stage, screen) = Self::default_stage();
+        self.set_stage(stage, screen);
+    }
+
+    /// The stage's mapping onto the game's 960 x 544 picture: the movie's 1280 x 720 stage at 0.75, centred vertically.
+    fn default_stage() -> ([f32; 3], [f32; 2]) {
+        let scale = WIDTH as f32 / STAGE.0;
+        ([scale, 0.0, (HEIGHT as f32 - STAGE.1 * scale) / 2.0], [WIDTH as f32, HEIGHT as f32])
+    }
+
+    fn set_stage(&self, stage: [f32; 3], screen: [f32; 2]) {
+        unsafe {
+            glUseProgram(self.program.id);
+            glUniform3f(self.program.uniform(c"stage"), stage[0], stage[1], stage[2]);
+            glUniform2f(self.program.uniform(c"screen"), screen[0], screen[1]);
+        }
+    }
+
+    fn draw_batches<D: Batch>(&mut self, draws: &[D]) {
         self.verts.clear();
         let mut batches: Vec<(GLuint, GLint, GLsizei, &D)> = Vec::with_capacity(draws.len());
         for d in draws {
@@ -215,8 +254,8 @@ impl Apt {
     }
 }
 
-const DISSOLVE_VERT: &CStr = cstr(concat!(include_str!("../../../shaders/dissolve.vert.cg"), "\0"));
-const DISSOLVE_FRAG: &CStr = cstr(concat!(include_str!("../../../shaders/dissolve.frag.cg"), "\0"));
+const DISSOLVE_VERT: &CStr = cstr(shader!("dissolve.vert"));
+const DISSOLVE_FRAG: &CStr = cstr(shader!("dissolve.frag"));
 
 /// The session-marker return dissolve: a screen-wide noise pass whose
 /// alpha is the hold progress. The noise texture is the reference's native generator
@@ -263,6 +302,8 @@ impl Dissolve {
 
     /// Draws the pass over the frame with the generator's current parameters.
     pub fn draw(&mut self, scroll: [f32; 4], first: [f32; 4], second: [f32; 4], progress: f32) {
+        // A screen-wide pass: the whole window, not the HUD's rectangle (the R36S's panel is not 16:9).
+        crate::scene_viewport();
         unsafe {
             glDisable(GL_DEPTH_TEST);
             glDisable(GL_CULL_FACE);

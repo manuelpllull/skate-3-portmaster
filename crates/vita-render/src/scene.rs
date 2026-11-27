@@ -23,29 +23,29 @@ const fn cstr(s: &str) -> &CStr {
         Err(_) => panic!("shader source must not contain NUL"),
     }
 }
-const WORLD_VERT: &CStr = cstr(concat!(include_str!("../../../shaders/world.vert.cg"), "\0"));
-const WORLD_FRAG: &CStr = cstr(concat!(include_str!("../../../shaders/world.frag.cg"), "\0"));
-const SKIN_VERT: &CStr = cstr(concat!(include_str!("../../../shaders/skin.vert.cg"), "\0"));
-const SKIN_FRAG: &CStr = cstr(concat!(include_str!("../../../shaders/skin.frag.cg"), "\0"));
-const SKIN_MASK_FRAG: &CStr = cstr(concat!(include_str!("../../../shaders/skin_mask.frag.cg"), "\0"));
-const SKIN_HAIR_VERT: &CStr = cstr(concat!(include_str!("../../../shaders/skin_hair.vert.cg"), "\0"));
-const SKIN_BLEND_FRAG: &CStr = cstr(concat!(include_str!("../../../shaders/skin_blend.frag.cg"), "\0"));
-const SKIN_DECAL_FRAG: &CStr = cstr(concat!(include_str!("../../../shaders/skin_decal.frag.cg"), "\0"));
-const SKIN_HAIR_FRAG: &CStr = cstr(concat!(include_str!("../../../shaders/skin_hair.frag.cg"), "\0"));
+const WORLD_VERT: &CStr = cstr(shader!("world.vert"));
+const WORLD_FRAG: &CStr = cstr(shader!("world.frag"));
+const SKIN_VERT: &CStr = cstr(shader!("skin.vert"));
+const SKIN_FRAG: &CStr = cstr(shader!("skin.frag"));
+const SKIN_MASK_FRAG: &CStr = cstr(shader!("skin_mask.frag"));
+const SKIN_HAIR_VERT: &CStr = cstr(shader!("skin_hair.vert"));
+const SKIN_BLEND_FRAG: &CStr = cstr(shader!("skin_blend.frag"));
+const SKIN_DECAL_FRAG: &CStr = cstr(shader!("skin_decal.frag"));
+const SKIN_HAIR_FRAG: &CStr = cstr(shader!("skin_hair.frag"));
 /// Retail's scene exposure on characters (upstream `retail_character.rs`: the light's w, 2.5).
 const CHARACTER_EXPOSURE: f32 = 2.5;
-const SKIN_FADE_FRAG: &CStr = cstr(concat!(include_str!("../../../shaders/skin_fade.frag.cg"), "\0"));
-const PED_FRAG: &CStr = cstr(concat!(include_str!("../../../shaders/ped.frag.cg"), "\0"));
-const PARK_VERT: &CStr = cstr(concat!(include_str!("../../../shaders/park.vert.cg"), "\0"));
-const PARK_FRAG: &CStr = cstr(concat!(include_str!("../../../shaders/park.frag.cg"), "\0"));
-const PARK_MASK_FRAG: &CStr = cstr(concat!(include_str!("../../../shaders/park_mask.frag.cg"), "\0"));
-const PROP_VERT: &CStr = cstr(concat!(include_str!("../../../shaders/prop.vert.cg"), "\0"));
-const CAR_FRAG: &CStr = cstr(concat!(include_str!("../../../shaders/car.frag.cg"), "\0"));
-const ICON_VERT: &CStr = cstr(concat!(include_str!("../../../shaders/icon.vert.cg"), "\0"));
-const ICON_FRAG: &CStr = cstr(concat!(include_str!("../../../shaders/icon.frag.cg"), "\0"));
-const CAR_GLASS_FRAG: &CStr = cstr(concat!(include_str!("../../../shaders/car_glass.frag.cg"), "\0"));
-const OUTLINE_VERT: &CStr = cstr(concat!(include_str!("../../../shaders/outline.vert.cg"), "\0"));
-const OUTLINE_FRAG: &CStr = cstr(concat!(include_str!("../../../shaders/outline.frag.cg"), "\0"));
+const SKIN_FADE_FRAG: &CStr = cstr(shader!("skin_fade.frag"));
+const PED_FRAG: &CStr = cstr(shader!("ped.frag"));
+const PARK_VERT: &CStr = cstr(shader!("park.vert"));
+const PARK_FRAG: &CStr = cstr(shader!("park.frag"));
+const PARK_MASK_FRAG: &CStr = cstr(shader!("park_mask.frag"));
+const PROP_VERT: &CStr = cstr(shader!("prop.vert"));
+const CAR_FRAG: &CStr = cstr(shader!("car.frag"));
+const ICON_VERT: &CStr = cstr(shader!("icon.vert"));
+const ICON_FRAG: &CStr = cstr(shader!("icon.frag"));
+const CAR_GLASS_FRAG: &CStr = cstr(shader!("car_glass.frag"));
+const OUTLINE_VERT: &CStr = cstr(shader!("outline.vert"));
+const OUTLINE_FRAG: &CStr = cstr(shader!("outline.frag"));
 /// The Object Dropper's selection outline: its width in pixels and colour (the owner's retail description: white).
 /// NOT RETAIL YET: retail's edge pass (`postfx_edgedetectstencilPS`) width and colour are not read.
 const OUTLINE_PIXELS: f32 = 2.0;
@@ -749,6 +749,7 @@ impl Scene {
 
     /// Clears to `background` and draws the skater alone (`frame.palette`): the customisation's preview.
     pub fn draw_skater_only(&mut self, frame: &Frame, background: [f32; 3]) {
+        crate::scene_viewport();
         self.upload_grade();
         unsafe {
             glClearColor(background[0], background[1], background[2], 1.0);
@@ -969,6 +970,7 @@ impl Scene {
 
     /// Clears and draws the Trick Guide demo: its set and the skater (`frame.palette`), nothing of the world.
     pub fn draw_demo(&mut self, frame: &Frame) {
+        crate::scene_viewport();
         self.upload_grade();
         let Some(set) = &self.demo_gpu else { return };
         unsafe {
@@ -1359,6 +1361,7 @@ impl Scene {
 
     /// Clears and draws the 3D scene (the UI and the swap come after).
     pub fn draw(&mut self, frame: &Frame) {
+        crate::scene_viewport();
         self.upload_grade();
         let sky = self.district.as_ref().map(|d| d.horizon()).or(self.park_gpu.as_ref().map(|p| p.horizon)).unwrap_or(SKY);
         let sky = self.grade.far(sky);

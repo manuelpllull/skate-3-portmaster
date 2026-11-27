@@ -16,3 +16,7 @@ vita-pack = { path = "../vita-pack" }
 skate-ui = { path = "../skate-ui" }
 # Public-domain 8x8 bitmap font (MIT crate) for the debug UI and HUD.
 font8x8 = { version = "0.3", default-features = false }
+
+# The R36S / PortMaster build: SDL2 (loaded at run time) opens the window and the GLES2 context.
+[target.'cfg(target_os = "linux")'.dependencies]
+vita-platform = { path = "../vita-platform" }

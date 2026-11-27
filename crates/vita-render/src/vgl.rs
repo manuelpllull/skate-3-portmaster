@@ -67,6 +67,14 @@ pub const SCE_GXM_MULTISAMPLE_NONE: c_int = 0;
 pub const SCE_GXM_MULTISAMPLE_2X: c_int = 1;
 pub const SCE_GXM_MULTISAMPLE_4X: c_int = 2;
 
+// The R36S / PortMaster build: the same names over the device's GLES2 (vgl_gles.rs).
+#[cfg(target_os = "linux")]
+#[path = "vgl_gles.rs"]
+mod gles;
+#[cfg(target_os = "linux")]
+pub use gles::*;
+
+#[cfg(target_os = "vita")]
 unsafe extern "C" {
     /// Free / total bytes of a vitaGL pool (`vglMemType`: 0 VRAM, 1 RAM, 2 SLOW, 3 BUDGET, 4 newlib).
     pub fn vglMemFree(kind: c_int) -> usize;
